@@ -79,9 +79,9 @@ box-shadow:6px 0 30px rgba(57,49,46,.18)}
 body.open #veil{opacity:1;pointer-events:auto}
 body.open #drawer{transform:none}
 #drawer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1}
-#drawer li button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font-size:1.25rem;padding:9px 0}
-#drawer li button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;transition:transform .25s}
-#drawer li button:hover::before,#drawer li button[aria-current]::before{transform:scale(1.9)}
+#drawer li button,#drawer li a{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font-size:1.25rem;padding:9px 0;text-decoration:none;color:inherit}
+#drawer li button::before,#drawer li a::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;transition:transform .25s}
+#drawer li button:hover::before,#drawer li a:hover::before,#drawer li button[aria-current]::before{transform:scale(1.9)}
 #drawer li:last-child{margin-top:auto}
 @media (prefers-reduced-motion:reduce){.spin,.track{animation:none}.ticker{-webkit-mask-image:none;mask-image:none}*{transition-duration:.01s!important}}
 </style>
@@ -98,3 +98,16 @@ body.open #drawer{transform:none}
   <div class="disc" aria-hidden="true">
     <div class="spin">
       <svg viewBox="-100 -100 200 200">
+      </svg>
+    </div>
+  </div>
+</main>
+
+<div id="veil"></div>
+<nav id="drawer" aria-label="Mục lục">
+  <ul>
+    <li><a href="trang-album.html">Xem Album</a></li>
+  </ul>
+</nav>
+</body>
+</html>
