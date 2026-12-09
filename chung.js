@@ -6,7 +6,7 @@ var MENU=[
  {id:"unofficial",label:"Unofficial Goods"},
  {id:"card",label:"Card"},
  {id:"concert",label:"Concert"},
- {id:"settings",label:"Cài đặt"}
+ {id:"settings",label:"Cài đặt",href:"trang-cai-dat.html"}
 ];
 // ===== DỮ LIỆU DÙNG CHUNG (trang chủ lấy tổng tiền từ đây) =====
 var RATES={VND:1,KVND:1000,KRW:19.3,USD:25850,JPY:162.7};
