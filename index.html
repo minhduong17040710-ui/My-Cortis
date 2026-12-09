@@ -88,8 +88,10 @@ box-shadow:0 1px 2px rgba(57,49,46,.25),0 6px 14px rgba(57,49,46,.18)}
 <script src="chung.js"></script>
 <script>
 (function(){
-// Dán link ảnh Cortis vào đây (vd: "anh1.jpg"). Để trống thì polaroid hiện khung trống.
+// Ảnh polaroid lấy từ tab Polaroids ở trang Cài đặt (ảnh nào đang ẩn thì không hiện).
+// Chưa có ảnh nào thì polaroid hiện khung trống.
 var PHOTOS=[];
+GD.pol.visible(function(l){PHOTOS=l.map(function(r){return r.img})});
 
 var $=function(id){return document.getElementById(id)};
 
