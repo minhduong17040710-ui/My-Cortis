@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Album · Sổ tiền đã tiêu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chung.css">
+<script src="giao-dien.js"></script>
+<script src="nhac.js" data-phat></script>
+<style>
+/* ===== trang Album ===== */
+#albumPage{position:fixed;inset:0;display:none;overflow:auto;overflow-x:hidden}
+body.album #albumPage{display:block}body.album #page,body.album .brand{display:none}
+.al-left{position:relative;z-index:6;width:min(430px,38vw);min-width:300px;padding:22px 0 30px 24px}
+.al-head h1{margin:0 0 0 76px;font-size:clamp(2.2rem,4.4vw,3.6rem);line-height:1.2;font-weight:600}
+.al-total{margin:2vh 0 2vh;font-size:min(12vh,7.5vw);font-weight:600;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.al-total small{font-size:.32em;font-weight:400;letter-spacing:0;margin-left:.2em}
+.paper{position:relative;isolation:isolate}
+.paper::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--torn);background:var(--grain),radial-gradient(ellipse at center,var(--p1) 55%,var(--p2))}
+.al-cardwrap{position:relative;filter:drop-shadow(0 6px 10px rgba(57,49,46,.22))}
+.al-card{--p1:#E9DEC8;--p2:#D5C29F;padding:24px 26px 26px;min-height:270px}
+.al-name{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:600;line-height:1.25}
+.al-stk{flex:none;width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:var(--sf);display:grid;place-items:center;transform:rotate(-10deg);box-shadow:0 2px 5px rgba(57,49,46,.3)}
+.al-stk b{width:60%;height:60%;background:var(--sl);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.al-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 calc(var(--u)*14);font-size:calc(var(--u)*21);line-height:calc(var(--u)*36)}
+.al-card dt{font-style:italic}.al-card dd{margin:0;text-align:right;font-weight:600;border-bottom:1px dashed #8a7a62}
+.washi{display:block;width:88%;margin:6px auto 0;padding:14px;font-size:1.15rem!important;font-weight:600!important;transform:rotate(-2deg);
+background:repeating-linear-gradient(90deg,rgba(138,106,76,.28) 0 11px,transparent 11px 22px),repeating-linear-gradient(0deg,rgba(138,106,76,.28) 0 11px,transparent 11px 22px),rgba(240,232,215,.92)!important;
+clip-path:polygon(0 4%,100% 0,98% 20%,100% 38%,98% 58%,100% 78%,98.5% 100%,1% 96%,2.5% 76%,0 58%,2% 38%,0 20%)}
+.washi:hover{filter:brightness(.95)}
+.al-note{--p1:#F4ECDC;--p2:#E3D4B6;position:absolute;inset:-6px 4px;padding:24px 26px;overflow:auto;transform:rotate(2.5deg);animation:drop .45s cubic-bezier(.2,.9,.3,1.2)}
+.al-note[hidden]{display:none}.al-note p{margin:0 0 16px;line-height:1.65;font-style:italic}
+.al-note button{text-decoration:underline}
+@keyframes drop{from{opacity:0;transform:translateY(-34px) rotate(-5deg) scale(1.05)}}
+.books{position:fixed;left:42vw;top:21vh;width:min(52vw,92vh);aspect-ratio:3/2;z-index:2}
+.book{position:absolute;inset:0;border-radius:3px 7px 7px 3px;background:var(--bc);
+box-shadow:1px 1px 0 #efe6d2,2px 2px 0 #bfb196,3px 3px 0 #efe6d2,4px 4px 0 #bfb196,5px 5px 0 #efe6d2,6px 6px 0 #bfb196,7px 7px 0 #efe6d2,9px 9px 0 var(--bc),14px 18px 28px rgba(40,30,25,.38)}
+.book::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.18) 3.5%,rgba(0,0,0,.18) 5%,transparent 8%)}
+.book.rear{transform:translate(7%,-13%) rotate(18deg)}
+.book.front,.book.fly{transform:rotate(9deg);width:100%;height:100%;overflow:hidden}
+.book img{width:100%;height:100%;object-fit:cover;display:block}
+.book .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--bg);font-style:italic;font-size:1.2rem}
+.book.fly{pointer-events:none;transition:transform .85s cubic-bezier(.5,0,.3,1),opacity .85s ease-in}
+.book.fly.go{transform:translate(65%,-95%) rotate(34deg) scale(.45);opacity:0}
+#flowers,#earphones{position:fixed;pointer-events:none}
+#flowers{top:0;right:0;width:min(46vw,640px);height:min(60vh,520px);z-index:3}
+#earphones{left:0;top:0;width:100%;height:100%;z-index:4;filter:drop-shadow(5px 8px 4px rgba(40,30,25,.35))}
+#modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(57,49,46,.3);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#modal[hidden]{display:none}
+#modal>div{position:relative;width:min(520px,90vw);height:min(560px,80vh);background:var(--bg);border-radius:8px;box-shadow:0 20px 60px rgba(40,30,25,.35)}
+#modalX{position:absolute;right:16px;top:10px;font-size:2rem}
+@media (max-aspect-ratio:1/1){
+.al-left{z-index:auto;width:100%;min-width:0;padding:22px 24px 110px}
+.books{position:relative;left:auto;top:auto;width:78vw;margin:8vh auto 7vh}
+#flowers{opacity:.9;width:60vw;height:34vh}}
+@media (prefers-reduced-motion:reduce){.al-note{animation:none}}
+
+/* chỉnh sửa đợt 2 */
+.al-head h1{margin:0 0 0 76px;height:58px;line-height:58px;font-style:italic;font-weight:400;font-size:2rem}
+.al-total{margin:6px 0 3vh 76px;font-size:min(10vh,5.6vw)}
+.al-box{position:relative;margin-top:30px}
+.al-box>.al-stk{position:absolute;left:-14px;top:-34px;z-index:3;width:96px;height:96px;border:0;box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--sl);transform:rotate(-12deg);pointer-events:none}
+.al-name{min-height:48px;padding-left:62px}
+.washi{margin-top:30px}
+.boing{animation:boing .5s ease}
+@keyframes boing{30%{translate:0 -7px;scale:1.04}55%{translate:0 2px;scale:.98}75%{translate:0 -2px}}
+.books{left:auto;right:3.5vw;top:19vh;width:min(50vw,112vh);aspect-ratio:1.65}
+.book{box-shadow:1px 1px 0 #efe6d2,2px 2px 0 #c9bca2,3px 3px 0 #efe6d2,4px 4px 0 var(--bc),10px 14px 24px rgba(40,30,25,.35)}
+.book.rear{transform:translate(2%,-11%) rotate(16deg);overflow:hidden}
+.book .mark{position:absolute;right:7%;top:5%;width:12%;aspect-ratio:1;background:var(--bg);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+#earphones{position:fixed;left:0;top:0;width:736px;height:920px;max-width:none;transform-origin:522px 915px;filter:drop-shadow(4px 7px 4px rgba(40,30,25,.4))}
+#flowers img{position:absolute;filter:drop-shadow(3px 5px 5px rgba(57,49,46,.28))}
+@media (max-aspect-ratio:1/1){.books{right:auto;width:84vw}}
+@media (prefers-reduced-motion:reduce){.boing{animation:none}}
+
+/* chỉnh sửa đợt 3 */
+.books{right:5vw;top:22vh;width:min(41vw,90vh)}
+.book{box-shadow:0 2px 3px rgba(40,30,25,.12),0 12px 26px rgba(40,30,25,.24)}
+.book::after{content:none}
+.book.rear{transform:translate(3%,-12%) rotate(16deg)}
+#flowers{left:0;top:0;right:0;bottom:0;width:auto;height:auto;overflow:hidden;opacity:1}
+#flowers img.bowl{filter:drop-shadow(0 10px 26px rgba(57,49,46,.3))}
+.al-cardwrap{filter:none}
+.al-note{display:flex;padding:0;overflow:auto}
+.al-notein{margin:auto;padding:64px 40px 40px;text-align:center}
+.al-note p{margin:0 0 16px;text-align:center}
+@keyframes stick{from{opacity:0;transform:translateY(-18px) rotate(-8deg) scale(1.35)}}
+@media (max-aspect-ratio:1/1){.books{width:72vw;right:auto}#flowers{width:auto;height:auto;opacity:1}}
+
+/* chỉnh sửa đợt 4 */
+#flowers{z-index:4}#earphones{z-index:3}
+.al-left{padding-bottom:180px}
+.al-cardwrap{z-index:1}
+.al-stamp{position:absolute;right:-18px;bottom:-26px;width:72px;z-index:3;transform:rotate(7deg);cursor:pointer;
+filter:drop-shadow(0 1px 1.5px rgba(57,49,46,.35));transition:transform .4s cubic-bezier(.3,1.6,.5,1),filter .3s;animation:stick .5s cubic-bezier(.2,.9,.3,1.2)}
+.al-stamp img{display:block;width:100%;height:auto;pointer-events:none}
+.al-stamp:hover,.al-stamp:focus-visible,.al-box.open .al-stamp{transform:rotate(15deg) translate(-2px,-3px);filter:drop-shadow(0 4px 5px rgba(57,49,46,.3))}
+@keyframes stick{from{opacity:0;transform:translateY(-18px) rotate(-8deg) scale(1.35)}}
+/* hai mép giấy ló ra từ dưới ô vuông */
+.al-sheets{position:absolute;inset:0;z-index:0;pointer-events:none}
+.al-sheet{position:absolute;left:5%;right:11%;bottom:0;height:150px;padding:0;text-align:left;--p1:#F4ECDC;--p2:#E3D4B6;
+opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px) rotate(0deg);
+filter:drop-shadow(0 3px 5px rgba(57,49,46,.25));
+transition:transform .6s cubic-bezier(.3,1.35,.5,1),opacity .3s,visibility 0s .6s}
+.al-sheet.s2{--p1:#EBDFC5;--p2:#D8C5A0;left:9%;right:7%}
+.al-sheet span{position:absolute;left:28px;right:28px;bottom:14px;font-family:"Dancing Script",cursive;font-size:1.5rem;line-height:1.3;white-space:nowrap}
+.al-box.open .al-sheet{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+.al-box.open .al-sheet.s1{transform:translateY(60px) rotate(-2.2deg)}
+.al-box.open .al-sheet.s2{transform:translateY(116px) rotate(1.6deg);transition-delay:.07s}
+.al-box.open .al-sheet.s1:hover{transform:translateY(68px) rotate(-2.8deg)}
+.al-box.open .al-sheet.s2:hover{transform:translateY(124px) rotate(2.2deg)}
+/* ô đè lên trang */
+#modal>div{animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#modalTitle{margin:0;padding:46px 36px 0;font-family:"Dancing Script",cursive;font-size:2.2rem;font-weight:700}
+#modal>div p{margin:14px 36px 0;color:var(--muted);font-style:italic}
+@media (max-aspect-ratio:1/1){.al-left{padding-bottom:200px}.al-stamp{right:-4px}}
+@media (prefers-reduced-motion:reduce){.al-stamp,.al-sheet,#modal>div{animation:none}}
+
+/* ===== chỉnh sửa đợt 5: giấy ghi chú, album, tô hoa, tai nghe theo bản phác thảo ===== */
+.al-left{--pw:min(42vw,calc((100vh - 200px)*1.48));width:calc(var(--pw) + 130px);min-width:0}
+.al-box{margin-left:76px;width:var(--pw);margin-top:26px}
+.al-cardwrap{filter:none}
+.al-card{position:relative;width:100%;aspect-ratio:1000/675;min-height:0;padding:0;container-type:inline-size}
+.al-art{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 7px 9px rgba(57,49,46,.28))}
+.al-art i{position:absolute;inset:0;display:block}
+.al-txt{--u:calc(100cqw/620);position:absolute;inset:0}
+.al-info{position:absolute;left:calc(var(--u)*82);right:calc(var(--u)*76);top:calc(var(--u)*66);line-height:calc(var(--u)*38)}
+.al-name{display:block;min-height:0;padding:calc(var(--u)*2) 0 0;max-width:100%;font-size:calc(var(--u)*23);font-weight:600;line-height:calc(var(--u)*38)}
+.al-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 calc(var(--u)*14);font-size:calc(var(--u)*21);line-height:calc(var(--u)*36)}
+.al-card dt{font-style:italic;padding-top:calc(var(--u)*2)}
+.al-card dd{margin:0;text-align:right;font-weight:600;border:0;padding-top:calc(var(--u)*2)}
+.al-card .washi{display:block;width:62%;margin:calc(var(--u)*34) auto 0;padding:calc(var(--u)*10);font-size:calc(var(--u)*21)!important;line-height:calc(var(--u)*22);text-align:center;color:inherit}
+.al-box>.al-stk{left:-4.2%;top:5.5%;width:17%;height:auto;aspect-ratio:1;transform:rotate(-12deg)}
+.al-stamp{right:-3%;bottom:-3.5%;width:15%}
+.al-sheet{left:8%;right:14%}.al-sheet.s2{left:12%;right:10%}
+@media (min-aspect-ratio:1/1){
+.books{right:3vw;top:20vh;width:min(46vw,96vh)}
+}
+.books{aspect-ratio:1.5}
+.book.front,.book.fly{transform:rotate(11deg)}
+.book.rear{transform:translate(8%,-14%) rotate(15deg)}
+@media (max-aspect-ratio:1/1){
+.al-left{--pw:min(calc(100vw - 48px),560px)}
+.al-box{margin-left:0}
+.al-box>.al-stk{left:-3%}
+}
+@media (prefers-reduced-motion:reduce){.al-note{animation:none}}
+
+/* đợt 6: tem ở góc dưới trái, hai mép giấy theo màu logo */
+.al-stamp{right:auto;left:-3%;bottom:-4%;width:13%;transform:rotate(-7deg)}
+.al-stamp:hover,.al-stamp:focus-visible,.al-box.open .al-stamp{transform:rotate(-15deg) translate(2px,-3px)}
+@keyframes stick{from{opacity:0;transform:translateY(-18px) rotate(8deg) scale(1.35)}}
+.al-sheet.s1{--p1:var(--logo-color);--p2:color-mix(in srgb,var(--logo-color) 85%,#000);color:#F0EDE8}
+.al-sheet.s2{--p1:color-mix(in srgb,var(--logo-color) 34%,#fff);--p2:color-mix(in srgb,var(--logo-color) 42%,#fff)}
+@media (max-aspect-ratio:1/1){.al-stamp{right:auto;left:-4px}}
+
+/* đợt 7: giấy sát số tiền hơn, hai mép giấy hẹp lại (mở ra không cần cuộn), tem lớn che góc giấy */
+@media (min-aspect-ratio:1/1){.al-left{--pw:min(42vw,calc((100vh - 235px - min(10vh,5.6vw))*1.48));padding-bottom:84px}}
+.al-total{margin:2px 0 0 76px}
+.al-box{margin-top:6px}
+.al-sheet{height:110px}
+.al-sheet span{bottom:6px;font-size:1.2rem;line-height:1.2}
+.al-box.open .al-sheet.s1{transform:translateY(38px) rotate(-2.2deg)}
+.al-box.open .al-sheet.s2{transform:translateY(74px) rotate(1.6deg)}
+.al-box.open .al-sheet.s1:hover{transform:translateY(42px) rotate(-2.8deg)}
+.al-box.open .al-sheet.s2:hover{transform:translateY(78px) rotate(2.2deg)}
+.al-stamp{left:-1.5%;bottom:2%;width:17.5%;transform:rotate(-7deg)}
+.al-stamp:hover,.al-stamp:focus-visible,.al-box.open .al-stamp{transform:rotate(-14deg) translate(2px,-3px)}
+@media (max-aspect-ratio:1/1){.al-left{padding-bottom:130px}.al-stamp{left:-1.5%}}
+.paper{color:#39312E}
+
+/* ===== đợt 8: giấy mới (ảnh cố định, không đổi màu theo giao diện), chữ trên giấy đổi màu theo giao diện ===== */
+:root{--leaf:url(anh/la.webp);--leaf2:url(anh/la2.webp);--paper-ink:var(--ink)}
+.al-art .leaf{background:var(--leaf) 0 0/100% 100% no-repeat}
+.al-art .leaf2{background:var(--leaf2) 0 0/100% 100% no-repeat}
+.al-card,.al-note{color:var(--paper-ink)}
+.al-note button{color:inherit;font-size:calc(100cqw/620*20);line-height:calc(100cqw/620*34);text-decoration:underline}
+/* trang giấy thứ hai (tâm sự): cùng loại giấy, rơi xuống đè lên trang đầu */
+.al-note{--u:calc(100cqw/620);position:absolute;inset:0;z-index:2;display:block;padding:0;overflow:visible;transform:rotate(-2.2deg);animation:leaf .5s cubic-bezier(.2,.9,.3,1.2)}
+.al-note .al-art{pointer-events:none}
+.al-notein{position:absolute;left:calc(var(--u)*82);right:calc(var(--u)*76);top:calc(var(--u)*66);bottom:calc(var(--u)*76);margin:0;padding:0;overflow:auto;scrollbar-width:none;text-align:left}
+.al-notein::-webkit-scrollbar{display:none}
+.al-note p{margin:0;font-size:calc(var(--u)*21);line-height:calc(var(--u)*33);text-align:left;font-style:italic}
+@keyframes leaf{from{opacity:0;transform:translateY(-34px) rotate(-6deg) scale(1.04)}}
+/* ===== đợt 9 (sửa): giấy kẹp ghim xoay ngang (ảnh 1) là trang mặc định, giấy kẻ dòng (ảnh 2) hiện ra khi nhấp washi tape ===== */
+.al-box{margin-left:48px}
+.al-left{--pw:min(43vw,calc((100vh - 200px)*1.426));width:calc(var(--pw) + 100px)}
+@media (min-aspect-ratio:1/1){.al-left{--pw:min(43vw,calc((100vh - 235px - min(10vh,5.6vw))*1.426))}}
+.al-card{aspect-ratio:1185/831}
+.al-txt{--u:calc(100cqw/1185)}
+.al-info{left:calc(var(--u)*150);right:calc(var(--u)*290);top:calc(var(--u)*235);line-height:calc(var(--u)*70)}
+.al-name{font-size:calc(var(--u)*40);line-height:calc(var(--u)*70);padding:0}
+.al-card dl{gap:0 calc(var(--u)*24);font-size:calc(var(--u)*36);line-height:calc(var(--u)*70)}
+.al-card dt,.al-card dd{padding-top:0}
+.al-card .washi{width:62%;margin:calc(var(--u)*36) auto 0;padding:calc(var(--u)*18);font-size:calc(var(--u)*36)!important;line-height:calc(var(--u)*42)}
+.al-card:has(.al-note:not([hidden])) .al-txt{opacity:0;pointer-events:none}
+.al-note{--u:calc(100cqw/1185);left:3%;top:10%;right:auto;bottom:auto;height:80%;width:auto;aspect-ratio:960/704;transform:rotate(-2deg)}
+.al-notein{left:19%;right:5%;top:15.6%;bottom:11%}
+.al-note p{font-size:calc(var(--u)*31);line-height:calc(var(--u)*55.3)}
+.al-note button{font-size:calc(var(--u)*30);line-height:calc(var(--u)*55.3);margin-top:0}
+@media (max-aspect-ratio:1/1){.al-left{--pw:min(calc(100vw - 48px),560px);width:100%}.al-box{margin-left:0}}
+
+/* ===== đợt 10: washi tape thấp xuống ngang con tem, tai nghe bấm để chuyển nhạc, ô "Mua album mới rồi~" ===== */
+.al-card .washi{margin-top:calc(var(--u)*200)}
+#earHit{position:absolute;left:0;top:0;width:736px;height:920px;max-width:none;transform-origin:522px 915px;pointer-events:none;z-index:7}
+#earBtn{position:absolute;left:214px;top:354px;width:76px;height:70px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#earBtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#modal [hidden]{display:none!important}
+#modal>div.buy{width:min(720px,92vw);height:auto;padding-bottom:26px}
+#modalX{right:auto;left:-13px;top:-13px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:1.45rem;line-height:1;padding:0 0 3px;cursor:pointer;z-index:2}
+#modalX:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#modal>div.buy #modalTitle{padding:34px 40px 0}
+#buyForm{margin:0;padding:18px 40px 4px;max-height:calc(88vh - 120px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);grid-template-areas:"fields pic" "story story" "err err" "ok ok";gap:6px 30px;align-items:start}
+.bf-fields{grid-area:fields;display:grid;gap:10px}
+.bf-row,.bf-story{display:block}
+.bf-row{display:flex;align-items:baseline;gap:10px}
+.bf-row>span,.bf-story>span{font-style:italic;white-space:nowrap}
+.bf-row input,.bf-story textarea{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent);border-radius:0;padding:5px 2px;min-width:0;outline:0}
+.bf-row input{flex:1}
+.bf-row input:focus,.bf-story textarea:focus{border-bottom-color:var(--ink);box-shadow:0 1.5px 0 var(--ink)}
+.bf-row em{font-style:normal;font-weight:600}
+.bf-pic{grid-area:pic;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/2;padding:0;overflow:hidden;font:inherit;font-style:italic;color:inherit;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1.5px solid var(--ink);border-radius:3px;cursor:pointer}
+.bf-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bf-pic:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bf-pic .chg{position:absolute;left:0;right:0;bottom:0;padding:5px;background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:.9rem;text-align:center;opacity:0;transition:opacity .2s}
+.bf-pic:hover .chg,.bf-pic:focus-visible .chg{opacity:1}
+.bf-story{grid-area:story;margin-top:6px}
+.bf-story textarea{display:block;width:100%;box-sizing:border-box;resize:none;margin-top:2px;border:0;font-size:1rem;line-height:32px;padding:0 2px;background:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--ink) 60%,transparent) 31px 32px) 0 0/100% 32px local}
+.bf-story textarea:focus{box-shadow:none}
+.bf-ok{grid-area:ok;justify-self:center;margin-top:16px;padding:7px 38px;font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:3px;cursor:pointer;transition:background .2s,color .2s}
+.bf-ok:hover,.bf-ok:focus-visible{background:var(--ink);color:var(--bg)}
+.bf-actions{grid-area:ok;justify-self:center;margin-top:16px;text-align:center}
+.bf-actions .bf-ok{margin-top:0}
+.bf-main,.bf-confirm div{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.bf-main[hidden],.bf-confirm[hidden],.bf-del[hidden]{display:none}
+.bf-del{padding:7px 26px;font:inherit;font-weight:600;color:var(--ink);background:transparent;border:1.5px dashed var(--ink);border-radius:3px;cursor:pointer;transition:background .2s,color .2s}
+.bf-del:hover,.bf-del:focus-visible{background:var(--ink);color:var(--bg);border-style:solid}
+.bf-confirm p{margin:0 0 10px;font-style:italic;overflow-wrap:anywhere}
+#bfErr{grid-area:err;margin:0;min-height:1.3em;font-style:italic;text-align:center}
+@media (max-width:620px){#buyForm{grid-template-columns:1fr;grid-template-areas:"pic" "fields" "story" "err" "ok";padding:14px 24px 4px}#modal>div.buy #modalTitle{padding:30px 24px 0}.bf-row{flex-wrap:wrap}}
+
+/* ===== đợt 11: chỉnh sửa album cũ ===== */
+#editBack{display:block;margin:6px 40px 0;padding:2px 0;font:inherit;font-style:italic;color:inherit;background:none;border:0;border-bottom:1px solid currentColor;cursor:pointer}
+#editBack:focus-visible,.ed-item:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#editList{margin:0;padding:22px 40px 8px;max-height:calc(88vh - 120px);overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 22px;align-items:start}
+.ed-item{display:block;padding:0;font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer}
+.ed-cover{position:relative;display:grid;place-items:center;aspect-ratio:3/2;overflow:hidden;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 2px 3px rgba(40,30,25,.15),0 8px 16px rgba(40,30,25,.2);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.ed-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ed-cover em{font-size:.85rem;padding:0 8px;text-align:center}
+.ed-item:hover .ed-cover,.ed-item:focus-visible .ed-cover{transform:translateY(-4px) rotate(-1.2deg)}
+.ed-name{display:block;margin-top:9px;font-size:.95rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+#editNone{grid-column:1/-1;margin:0;font-style:italic}
+@media (max-width:620px){#editList{padding:18px 24px 6px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 16px}#editBack{margin-left:24px}}
+@media (prefers-reduced-motion:reduce){.ed-cover{transition:none}}
+</style>
+</head>
+<body class="album" data-page="album">
+<button id="logoBtn" aria-label="Mở mục lục" aria-expanded="false"><span class="logo"></span></button>
+<section id="albumPage">
+<div class="al-left">
+ <div class="al-head"><h1>Album</h1><div class="al-total" id="alTotal"></div></div>
+ <div id="bookSlot"></div>
+ <div class="al-box"> <div class="al-sheets"><button class="paper al-sheet s2" data-act="buy"><span>Mua album mới rồi~</span></button><button class="paper al-sheet s1" data-act="edit"><span>Chỉnh sửa album cũ</span></button></div><div class="al-cardwrap">
+  <article class="al-card">
+    <div class="al-art" aria-hidden="true"><i class="leaf"></i></div>
+   <div class="al-txt">
+    <div class="al-info">
+     <div class="al-name"><span id="alName"></span></div>
+     <dl><dt>Ngày mua:</dt><dd id="alDate"></dd><dt>Số tiền bỏ ra:</dt><dd id="alPrice"></dd></dl>
+     <button class="washi" id="alAsk">Có tâm sự gì không?</button>
+    </div>
+   </div>
+   <div class="al-note" id="alNote" hidden><div class="al-art" aria-hidden="true"><i class="leaf2"></i></div><div class="al-notein"><p id="alStory"></p><button id="alClose">Gấp lại</button></div></div>
+  </article>
+ </div>
+ <button class="al-stamp" id="alStamp" aria-expanded="false" aria-label="Mở hai mép giấy: chỉnh sửa album cũ hoặc mua album mới"><img alt="" src="anh/tem.webp"></button>
+ </div>
+</div>
+<div class="books" id="books"><div class="book rear" id="rear"></div><button class="book front" id="front"></button></div>
+<div id="flowers" aria-hidden="true"></div><img id="earphones" alt="" src="anh/tai-nghe.webp"><div id="earHit"><button type="button" id="earBtn" data-nhac-next aria-label="Chuyển sang bài nhạc khác"></button></div>
+</section>
+<div id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="modalX" aria-label="Đóng">×</button><h2 id="modalTitle"></h2><p id="modalEmpty" hidden>Chưa có nội dung.</p>
+<button type="button" id="editBack" hidden>‹ Chọn album khác</button>
+<div id="editList" hidden></div>
+<form id="buyForm" novalidate hidden autocomplete="off">
+ <div class="bf-fields">
+  <label class="bf-row"><span>Tên album:</span><input id="bfName" maxlength="80"></label>
+  <label class="bf-row"><span>Ngày mua:</span><input id="bfDate" type="date"></label>
+  <label class="bf-row"><span>Số tiền bỏ ra:</span><input id="bfPrice" inputmode="numeric" maxlength="13"><em>VNĐ</em></label>
+ </div>
+ <button type="button" class="bf-pic" id="bfPic" aria-label="Chọn ảnh album"><span id="bfPicHint">Ảnh album</span><img id="bfImg" alt="" hidden><span class="chg" id="bfChg" hidden>Đổi ảnh</span></button>
+ <input type="file" id="bfFile" accept="image/*" hidden>
+ <label class="bf-story"><span>Tâm sự:</span><textarea id="bfStory" rows="3"></textarea></label>
+ <p id="bfErr" role="alert"></p>
+ <div class="bf-actions">
+  <div class="bf-main" id="bfMainRow"><button type="submit" class="bf-ok">OK</button><button type="button" class="bf-del" id="bfDel" hidden>Xoá album</button></div>
+  <div class="bf-confirm" id="bfConfirm" role="alertdialog" aria-labelledby="bfConfirmMsg" hidden>
+   <p id="bfConfirmMsg"></p>
+   <div><button type="button" class="bf-del bf-yes" id="bfYes">Xoá luôn</button><button type="button" class="bf-ok" id="bfNo">Giữ lại</button></div>
+  </div>
+ </div>
+</form></div></div>
+<footer>@omseneomsean<span>Web tạo ra để đu Cortis</span></footer>
+
+<div id="veil"></div>
+<nav id="drawer" aria-label="Mục lục"><ul id="menu"></ul></nav>
+
+<script src="chung.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},nf=new Intl.NumberFormat("vi-VN"),cur=0,front=$("front");
+var BLANK={name:"",date:"",price:0,story:"",image:""},earTf="";
+function total(){$("alTotal").innerHTML=nf.format(ALBUMS.reduce(function(s,a){return s+(a.price||0)},0))+"<small>VNĐ</small>"}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+total();
+function face(a){return a.image?'<img alt="Bìa '+esc(a.name)+'" src="'+a.image+'">':'<span class="empty">Chưa có ảnh bìa</span>'}
+function show(){
+ var a=ALBUMS[cur]||BLANK;
+ $("alName").textContent=a.name||"—";$("alDate").textContent=a.date||"—";$("alPrice").textContent=a.price?nf.format(a.price)+" VNĐ":"—";
+ $("alStory").textContent=a.story||"Chưa có tâm sự.";$("alNote").hidden=true;
+ front.innerHTML=face(a);front.style.setProperty("--bc","var(--ink)");front.setAttribute("aria-label","Xem album tiếp theo");
+ var nx=ALBUMS[(cur+1)%(ALBUMS.length||1)]||BLANK,rear=$("rear");rear.style.setProperty("--bc","var(--ink)");
+ rear.innerHTML=nx.image?'<img alt="" src="'+nx.image+'">':'<span class="mark"></span>';
+}
+ALBUMS.forEach(function(a){if(!a.hd)return;var t=new Image();t.onload=function(){a.image=a.hd;show()};t.src=a.hd});
+front.onclick=function(){
+ if(ALBUMS.length<2||$("books").querySelector(".fly"))return;
+ var f=front.cloneNode(true);f.removeAttribute("id");f.className="book fly";$("books").appendChild(f);
+ cur=(cur+1)%ALBUMS.length;show();f.offsetWidth;f.classList.add("go");setTimeout(function(){f.remove()},900);
+};
+function boing(e){e.classList.remove("boing");e.offsetWidth;e.classList.add("boing")}
+$("alAsk").onpointerenter=function(e){if(e.pointerType==="mouse")boing(this)};
+$("alAsk").onclick=function(){boing(this);setTimeout(function(){$("alNote").hidden=false;$("alClose").focus()},420)};
+$("alClose").onclick=function(){$("alNote").hidden=true;$("alAsk").focus()};
+var box=document.querySelector(".al-box"),stamp=$("alStamp"),TITLES={edit:"Chỉnh sửa album cũ",buy:"Mua album mới rồi~"},lastBtn=null;
+function sheets(o){box.classList.toggle("open",o);stamp.setAttribute("aria-expanded",o)}
+stamp.onclick=function(e){e.stopPropagation();sheets(!box.classList.contains("open"))};
+document.addEventListener("click",function(e){if(!box.contains(e.target))sheets(false)});
+function modal(o,btn){var f;
+ if(o){lastBtn=btn;var act=btn.dataset.act,buy=act==="buy";$("modalTitle").textContent=TITLES[act];
+  $("modalX").parentNode.classList.add("buy");$("modalEmpty").hidden=true;$("editBack").hidden=true;
+  $("buyForm").hidden=!buy;$("editList").hidden=buy;editing=null;
+  if(buy){resetForm();f=$("bfName")}else{renderList();f=$("editList").querySelector(".ed-item")||$("modalX")}}
+ $("modal").hidden=!o;(o?f:(lastBtn||stamp)).focus()}
+Array.prototype.forEach.call(document.querySelectorAll(".al-sheet"),function(b){b.onclick=function(){modal(true,b)}});
+$("modalX").onclick=function(){modal(false)};
+$("modal").onclick=function(e){if(e.target===this)modal(false)};
+addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("modal").hidden)modal(false);else sheets(false)});
+// màu chữ trên giấy: giấy luôn sáng nên lấy màu đậm hơn trong cặp màu của giao diện đang dùng
+(function(){try{var t=GD.active();
+ function lum(h){var m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(h||"");if(!m)return NaN;var x=m[1];if(x.length===3)x=x.replace(/./g,"$&$&");var n=parseInt(x,16);return .2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255)}
+ var a=lum(t.ink),b=lum(t.bg),c=(isNaN(a)||isNaN(b)||a<=b)?t.ink:t.bg;
+ document.documentElement.style.setProperty("--paper-ink",c)}catch(e){}})();
+// mép giấy rách
+function torn(){var p=[],i,j=function(){return (Math.random()*4).toFixed(1)+"px"},f=function(v){return "calc(100% - "+v+")"};
+ for(i=0;i<=30;i++)p.push(i/30*100+"% "+j());for(i=1;i<12;i++)p.push(f(j())+" "+i/12*100+"%");
+ for(i=30;i>=0;i--)p.push(i/30*100+"% "+f(j()));for(i=11;i>0;i--)p.push(j()+" "+i/12*100+"%");return "polygon("+p+")"}
+var grain="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence baseFrequency=".8" numOctaves="3"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .17 0 0 0 .22 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>')+"\")";
+document.querySelectorAll(".paper").forEach(function(e){e.style.setProperty("--torn",torn());e.style.setProperty("--grain",grain)});
+// tô hoa nhài (một góc, như đĩa vinyl) + cánh hoa rải rác
+var BOWL="anh/bat.webp";
+function bowlGeo(){var W=innerWidth,H=innerHeight,tall=H>=W,D=tall?W*.6:Math.min(W*.38,H*.7);
+ return{W:W,H:H,tall:tall,D:D,cx:W-D*.1,cy:D*.04}}
+// tô hoa nhài nằm ở góc trên phải
+function flowers(){
+ var g=bowlGeo(),R=g.D/2;if(!g.W)return;
+ $("flowers").innerHTML='<img class="bowl" alt="" src="'+BOWL+'" style="left:'+(g.cx-R)+'px;top:'+(g.cy-R)+'px;width:'+g.D+'px;rotate:20deg">';
+}
+// tai nghe: dây chui ra từ dưới tô hoa, rủ xuống trên bìa album, hai đầu tai nghe thò ra bên trái và phía dưới
+function phones(){
+ var g=bowlGeo(),R=g.D/2;if(!$("front").offsetWidth)return;
+ var k=g.D/(g.tall?800:660),ax=g.cx-R*.72,ay=g.cy+R*.3,th=241;
+ earTf="translate("+(ax-522)+"px,"+(ay-915)+"px) rotate("+th+"deg) scale("+(k*1.28)+")";
+ $("earphones").style.transform=earTf;$("earHit").style.transform=earTf;
+}
+// màn hình dọc: đưa chồng album lên trên tờ giấy
+function layout(){var b=$("books"),tall=innerHeight>=innerWidth;
+ if(tall)$("bookSlot").appendChild(b);else $("albumPage").insertBefore(b,$("flowers"));
+ if(document.body.classList.contains("album")){flowers();phones()}}
+addEventListener("resize",layout);$("albumPage").addEventListener("scroll",phones);
+// ===== tai nghe: bấm củ tai nghe để chuyển bài, nhac.js lo phần nhạc (nút earBtn có data-nhac-next) =====
+// ===== form "Mua album mới rồi~" =====
+var pic=null,busy=false,saving=false,editing=null;
+// ảnh bìa lưu vào IndexedDB; lỗi thì ảnh ở lại trong localStorage như cũ
+function putCover(x,cb){
+ if(typeof x.image==="string"&&x.image.indexOf("data:")===0){IMG.put("al:"+x.id,x.image,function(ok){if(ok)x.ib=1;cb()})}
+ else{if(!x.image){delete x.ib;IMG.del("al:"+x.id)}cb()}}
+function err(t){$("bfErr").textContent=t||""}
+function resetForm(){$("bfDel").hidden=true;$("bfConfirm").hidden=true;$("bfMainRow").hidden=false;$("buyForm").reset();pic=null;busy=false;err("");$("bfImg").hidden=true;$("bfImg").removeAttribute("src");$("bfChg").hidden=true;$("bfPicHint").hidden=false}
+// thu nhỏ ảnh về tối đa 1000px (JPEG) để lưu được trong trình duyệt
+function readImage(file,cb){var u=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){var s=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+  var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",.86))};
+ im.onerror=function(){URL.revokeObjectURL(u);cb(null)};im.src=u}
+$("bfPic").onclick=function(){$("bfFile").value="";$("bfFile").click()};
+$("bfFile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;err("");busy=true;
+ readImage(f,function(d){busy=false;if(!d){err("Không đọc được ảnh này, bạn thử ảnh khác nhé.");return}
+  pic=d;$("bfImg").src=d;$("bfImg").hidden=false;$("bfPicHint").hidden=true;$("bfChg").hidden=false})};
+$("buyForm").addEventListener("input",function(){err("")});
+$("bfPrice").oninput=function(){this.value=this.value.replace(/\D/g,"")};
+$("bfPrice").onblur=function(){if(this.value)this.value=nf.format(+this.value)};
+$("bfPrice").onfocus=function(){this.value=this.value.replace(/\D/g,"")};
+$("buyForm").onsubmit=function(e){e.preventDefault();
+ var name=$("bfName").value.trim();
+ if(busy||saving){err("Ảnh đang được xử lý, đợi một chút nhé.");return}
+ if(!name){err("Nhập tên album nhé.");$("bfName").focus();return}
+ var d=$("bfDate").value,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+ var f={name:name,date:m?m[3]+"/"+m[2]+"/"+m[1]:"",price:parseInt($("bfPrice").value.replace(/\D/g,""),10)||0,image:pic||"",story:$("bfStory").value.trim()};
+ if(editing){var ed=editing,bak=Object.assign({},ed);Object.assign(ed,f);saving=true;
+  putCover(ed,function(){saving=false;
+   if(!saveAlbums()){delete ed.ib;Object.assign(ed,bak);err("Không lưu được vì bộ nhớ trình duyệt đã đầy. Thử ảnh nhẹ hơn nhé.");return}
+   var at=ALBUMS.indexOf(ed);editing=null;modal(false);sheets(false);cur=at;total();show()});
+  return}
+ var a=Object.assign({sticker:["#39312E","#F0EDE8"],u:1,id:"a"+Date.now().toString(36)},f);
+ var had=ALBUMS.length>0;ALBUMS.push(a);saving=true;
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ putCover(a,function(){saving=false;
+  if(!saveAlbums()){var q=ALBUMS.indexOf(a);if(q>-1)ALBUMS.splice(q,1);err("Không lưu được vì bộ nhớ trình duyệt đã đầy. Thử ảnh nhẹ hơn nhé.");return}
+  modal(false);sheets(false);
+  var fl=null;if(had){fl=front.cloneNode(true);fl.removeAttribute("id");fl.className="book fly";$("books").appendChild(fl)}
+  cur=ALBUMS.length-1;total();show();
+  if(fl){fl.offsetWidth;fl.classList.add("go");setTimeout(function(){fl.remove()},900)}})};
+// ===== chỉnh sửa album cũ: lưới ảnh bìa các album đã lưu, bấm một cuốn thì mở bảng điền sẵn =====
+function renderList(){var box=$("editList"),n=0;box.innerHTML="";
+ ALBUMS.forEach(function(a){if(!a.u)return;n++;
+  var b=document.createElement("button"),c=document.createElement("span"),t=document.createElement("span");
+  b.type="button";b.className="ed-item";b.setAttribute("aria-label","Chỉnh sửa album "+a.name);c.className="ed-cover";
+  if(a.image){var im=document.createElement("img");im.alt="";im.src=a.image;c.appendChild(im)}
+  else{var em=document.createElement("em");em.textContent="Chưa có ảnh bìa";c.appendChild(em)}
+  t.className="ed-name";t.textContent=a.name;b.appendChild(c);b.appendChild(t);
+  b.onclick=function(){openEdit(a)};box.appendChild(b)});
+ if(!n){var p=document.createElement("p");p.id="editNone";p.textContent="Chưa có album nào để chỉnh sửa.";box.appendChild(p)}}
+function openEdit(a){editing=a;resetForm();
+ $("bfName").value=a.name||"";
+ var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(a.date||"");$("bfDate").value=m?m[3]+"-"+m[2]+"-"+m[1]:"";
+ $("bfPrice").value=a.price?nf.format(a.price):"";$("bfStory").value=a.story||"";
+ if(a.image){pic=a.image;$("bfImg").src=a.image;$("bfImg").hidden=false;$("bfPicHint").hidden=true;$("bfChg").hidden=false}
+ $("bfDel").hidden=false;
+ $("editList").hidden=true;$("buyForm").hidden=false;$("editBack").hidden=false;$("bfName").focus()}
+// xoá album: bấm "Xoá album" -> hỏi lại -> "Xoá luôn" mới xoá thật
+function askDel(o){$("bfConfirm").hidden=!o;$("bfMainRow").hidden=o;
+ if(o){$("bfConfirmMsg").textContent="Xoá album \u201c"+(editing&&editing.name||"")+"\u201d nhé? Xoá rồi không lấy lại được đâu.";$("bfNo").focus()}
+ else $("bfDel").focus()}
+$("bfDel").onclick=function(){if(editing)askDel(true)};
+$("bfNo").onclick=function(){askDel(false)};
+$("bfYes").onclick=function(){
+ var at=ALBUMS.indexOf(editing);if(at<0){askDel(false);return}
+ var gone=ALBUMS.splice(at,1)[0];
+ if(!saveAlbums()){ALBUMS.splice(at,0,gone);askDel(false);err("Không xoá được album này, bạn thử lại nhé.");return}
+ if(gone.ib)IMG.del("al:"+gone.id);
+ editing=null;if(cur>at)cur--;if(cur>=ALBUMS.length)cur=Math.max(0,ALBUMS.length-1);
+ modal(false);sheets(false);total();show()};
+$("editBack").onclick=function(){editing=null;$("buyForm").hidden=true;$("editBack").hidden=true;renderList();$("editList").hidden=false;
+ var f=$("editList").querySelector(".ed-item");if(f)f.focus()};
+layout();ALBUMS_READY(function(){show()});
+})();
+</script>
+</body>
+</html>
